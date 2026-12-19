@@ -1,0 +1,58 @@
+name: Windows verification
+on:
+  push:
+    branches: [main]
+    paths: ['apps/desktop/**', '.github/workflows/windows.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --locked --release --manifest-path src-tauri/Cargo.toml
+      - run: npm run tauri build -- --bundles nsis
+      - name: Exercise install, window startup and uninstall
+        shell: pwsh
+        run: |
+          $setup = Get-Item src-tauri/target/release/bundle/nsis/*x64-setup.exe
+          $dest = Join-Path $env:RUNNER_TEMP 'VOIDSmoke'
+          $result = Start-Process $setup.FullName -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($result.ExitCode) { throw 'Installation failed' }
+          $app = Start-Process "$dest/void-desktop.exe" -PassThru
+          try {
+            for ($i=0; $i -lt 30; $i++) {
+              Start-Sleep 1
+              $app.Refresh()
+              if ($app.HasExited) { throw 'App exited on launch' }
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+            }
+            if (!$app.MainWindowHandle -or !$app.Responding) { throw 'No responsive window' }
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
+          $result = Start-Process "$dest/uninstall.exe" -ArgumentList "/S _?=$dest" -Wait -PassThru
+          if ($result.ExitCode -or (Test-Path "$dest/void-desktop.exe")) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VOID-windows-x64-unsigned
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*x64-setup.exe
+          if-no-files-found: error

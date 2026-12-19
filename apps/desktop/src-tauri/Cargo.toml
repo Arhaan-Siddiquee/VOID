@@ -5,21 +5,21 @@ edition = "2021"
 license = "MIT"
 
 [dependencies]
-rusqlite = {version="0.37",features=["bundled","hooks","serde_json"]}
-serde = {version="1",features=["derive"]}
+rusqlite = {version="0.37",features= ["bundled", "hooks", "serde_json"] }
+serde = {version="1",features= ["derive"] }
 serde_json = "1"
 walkdir = "2"
 blake3 = "1"
 rayon = "1"
 
 [target.'cfg(windows)'.dependencies]
-tauri = "2"
+tauri = { version = "2", features = [] }
 tauri-plugin-updater = "2"
 tauri-plugin-opener = "2"
 sysinfo = "0.37"
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dev-dependencies]
 tempfile = "3"

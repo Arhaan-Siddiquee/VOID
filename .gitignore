@@ -3,7 +3,7 @@ dist/
 target/
 .next/
 .vercel/
-gen/schemas/
+**/gen/schemas/
 *.tsbuildinfo
 next-env.d.ts
 .env*
