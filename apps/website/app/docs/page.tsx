@@ -1,3 +1,4 @@
+import { Banner } from "../banner";
 export const metadata = { title: "Documentation" };
 const guide = [
   [
@@ -33,22 +34,28 @@ const guide = [
 ];
 export default function Page() {
   return (
-    <section className="copy">
-      <div className="eyebrow">Field guide</div>
-      <h1>Using VOID</h1>
-      <div className="flex gap-4 flex-wrap">
-        {guide.map(([id, t]) => (
-          <a href={"#" + id} key={id}>
-            {t}
-          </a>
-        ))}
-      </div>
-      {guide.map(([id, t, b]) => (
-        <div id={id} key={id}>
-          <h2>{t}</h2>
-          <p>{b}</p>
+    <>
+      <Banner label="Field guide" title="Using" accent="VOID" />
+      <section className="inside docs copy">
+        <div className="index">
+          {guide.map(([id, t]) => (
+            <a href={"#" + id} key={id}>
+              {t}
+            </a>
+          ))}
         </div>
-      ))}
-    </section>
+        {guide.map(([id, t, b]) => (
+          <div id={id} key={id}>
+            <h2>
+              <a href={"#" + id}>{t}</a>
+            </h2>
+            <p>{b}</p>
+          </div>
+        ))}
+        <a className="cta" href="#content">
+          Back to top ↑
+        </a>
+      </section>
+    </>
   );
 }

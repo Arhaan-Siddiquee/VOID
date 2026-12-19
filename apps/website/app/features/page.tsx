@@ -1,12 +1,18 @@
+import { Preview } from "../preview";
+import { Banner } from "../banner";
 import { Features, Action } from "../shared";
 export const metadata = { title: "Features" };
 export default function Page() {
   return (
-    <section>
-      <div className="eyebrow">Toolbox</div>
-      <h1>Explore your storage.</h1>
-      <Features />
-      <Action />
-    </section>
+    <>
+      <Banner label="Toolbox" title="Explore your" accent="storage." />
+      <section className="inside tools-page">
+        <Features />
+        <div className="showcase">
+          <Preview />
+          <Action />
+        </div>
+      </section>
+    </>
   );
 }
