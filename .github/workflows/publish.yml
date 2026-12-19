@@ -1,0 +1,49 @@
+name: Publish verified Windows build
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Successful Windows verification run ID on main
+        required: true
+  push:
+    branches: [main]
+    paths: ['.github/first-release']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERIFY_RUN: ${{ inputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate provenance and wait for smoke test
+        run: |
+          set -eu
+          id="${VERIFY_RUN:-$(cat .github/first-release)}"
+          [[ "$id" =~ ^[0-9]+$ ]]
+          info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id")
+          jq -e '.path==".github/workflows/windows.yml" and .head_branch=="main" and (.event=="push" or .event=="workflow_dispatch") and .head_repository.full_name==env.GITHUB_REPOSITORY' <<< "$info"
+          sha=$(jq -r .head_sha <<< "$info")
+          git merge-base --is-ancestor "$sha" HEAD
+          git diff --exit-code "$sha" HEAD -- apps/desktop/src apps/desktop/src-tauri/src apps/desktop/src-tauri/tauri.conf.json apps/desktop/src-tauri/Cargo.lock apps/desktop/package-lock.json
+          gh run watch "$id" --exit-status --interval 30
+          test "$(gh run view "$id" --json conclusion --jq .conclusion)" = success
+          gh run download "$id" -n VOID-windows-x64-unsigned -D output
+          version=$(git show "$sha":apps/desktop/src-tauri/tauri.conf.json | jq -r .version)
+          file="output/VOID_${version}_x64-setup.exe"
+          test -s "$file"
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "FILE=$file" >> "$GITHUB_ENV"
+      - name: Publish exact tested installer and checksum
+        run: |
+          (cd output && sha256sum *.exe > SHA256SUMS.txt)
+          gh release create "v$VERSION" "$FILE" output/SHA256SUMS.txt --target "$SHA" --title "VOID $VERSION · Windows x64" --notes-file "docs/$VERSION.md"
