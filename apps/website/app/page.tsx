@@ -1,28 +1,30 @@
+import Disk from "./disk";
+import "./lander.css";
 import Link from "next/link";
 import { Action, Features, Requirements } from "./shared";
 import { Preview } from "./preview";
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <div>
-          <div className="eyebrow">
-            <i /> Windows storage analyzer
-          </div>
-          <h1>
-            Where did <br />
-            your space <br />
-            <em>go?</em>
-          </h1>
-          <p>
-            Turn a crowded drive into a map. Trace the biggest folders, compare
-            identical files and review what’s worth keeping.
-          </p>
+      <section className="sky">
+        <h1>
+          Where did your
+          <br />
+          <em>disk space go?</em>
+        </h1>
+        <p>
+          Map your drives, spot duplicate files and find what’s taking up space.
+          All on your Windows PC.
+        </p>
+        <div className="actions">
           <Action />
-          <Link className="learn" href="/docs">
-            First scan guide →
-          </Link>
+          <Link href="#tour">Explore VOID ↓</Link>
         </div>
+        <Disk />
+      </section>
+      <section id="tour">
+        <div className="eyebrow">Visual Disk Intelligence</div>
+        <h2>Explore the desktop app.</h2>
         <Preview />
       </section>
       <section>

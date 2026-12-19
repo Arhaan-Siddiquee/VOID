@@ -1,0 +1,231 @@
+body:has(.sky) {
+  --paper: #f6e8ce;
+  --ink: #073892;
+  --accent: #1245aa;
+  --line: #15397538;
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(6px, 1vw, 18px);
+  scroll-behavior: smooth;
+}
+html:has(.sky) {
+  scroll-behavior: smooth;
+}
+body:has(.sky) header,
+.sky {
+  background: #042f91;
+  color: var(--paper);
+  border: 0;
+}
+body:has(.sky) nav {
+  width: 95%;
+  height: auto;
+  min-height: 76px;
+  color: inherit;
+}
+body:has(.sky) nav .logo {
+  color: inherit;
+}
+body:has(.sky) nav .outline,
+.sky .cta {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+}
+body:has(.sky) nav a:hover {
+  color: #98cdff;
+}
+body:has(.sky) nav img,
+body:has(.sky) footer img {
+  transition: transform 0.6s;
+}
+body:has(.sky) .logo:hover img {
+  transform: rotate(360deg);
+}
+.sky {
+  width: 100%;
+  position: relative;
+  text-align: center;
+  padding: clamp(38px, 6vh, 84px) 0 0;
+  background:
+    radial-gradient(ellipse at 50% 60%, #1765d1, transparent 72%),
+    linear-gradient(#042f91, #0349bb);
+  overflow: hidden;
+}
+.sky:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.19;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.9' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+.sky h1 {
+  font:
+    400 clamp(48px, 6.9vw, 112px)/0.96 Arial,
+    sans-serif;
+  letter-spacing: -0.075em;
+  margin: 0 auto;
+  animation: rise 0.85s both;
+}
+.sky em {
+  font:
+    italic 1.06em Georgia,
+    serif;
+  letter-spacing: -0.065em;
+  color: inherit;
+}
+.sky p {
+  color: #fff;
+  margin: 22px auto 28px;
+  max-width: min(90%, 480px);
+  text-wrap: balance;
+  animation: rise 0.8s 0.12s both;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+  animation: rise 0.8s 0.24s both;
+}
+.actions a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 5px;
+  padding: 15px clamp(12px, 2vw, 30px);
+  font-size: clamp(13px, 1.2vw, 17px);
+  transition: 0.28s;
+}
+.actions a:last-child {
+  background: #002c84;
+  color: white;
+}
+.actions a:hover,
+body:has(.sky) nav .outline:hover {
+  background: white;
+  color: #003aa5;
+  transform: translateY(-5px);
+  box-shadow: 0 9px 28px #06195244;
+}
+.platter {
+  height: clamp(335px, 47vh, 620px);
+  position: relative;
+  margin-top: -24px;
+  isolation: isolate;
+}
+.platter:before {
+  content: "";
+  position: absolute;
+  inset: 0 -28% -70%;
+  background: var(--paper);
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+}
+.platter canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  mask-image: linear-gradient(transparent, #000 25%, #000 69%, transparent 96%);
+}
+.platter span {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -100%);
+  font-size: 32px;
+  color: #09235d;
+  pointer-events: none;
+  animation: float 3s infinite ease-in-out;
+}
+.platter[data-still="true"] span {
+  animation: none;
+}
+.platter button,
+.platter small {
+  position: absolute;
+  bottom: 4%;
+  color: var(--ink);
+  font: 12px monospace;
+  background: var(--paper);
+  padding: 8px;
+}
+.platter button {
+  right: 3%;
+  cursor: pointer;
+  border: 1px solid;
+  border-radius: 30px;
+  padding: 8px 15px;
+}
+.platter small {
+  left: 3%;
+}
+#tour {
+  text-align: center;
+}
+#tour .eyebrow {
+  justify-content: center;
+}
+#tour figure {
+  max-width: 980px;
+  margin: auto;
+}
+#tour .frame {
+  color: white;
+}
+body:has(.sky) :is(.features p, .faq p, footer, footer .logo, figcaption) {
+  color: var(--ink);
+}
+body:has(.sky) .features > div {
+  transition: 0.35s;
+}
+body:has(.sky) .features > div:hover {
+  transform: translateY(-8px);
+  box-shadow: inset 0 3px var(--ink);
+}
+body:has(.sky) details[open] p {
+  animation: rise 0.45s;
+}
+@keyframes rise {
+  from {
+    transform: translateY(35px);
+    opacity: 0;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -10px;
+  }
+}
+@supports (animation-timeline: view()) {
+  body:has(.sky) :is(figure, .features > div, details) {
+    animation: rise both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 38%;
+  }
+}
+@media (max-width: 620px) {
+  .sky p {
+    font-size: 14px;
+  }
+  .platter:before {
+    inset: 0 -80% -70%;
+  }
+  .actions a {
+    gap: 5px;
+  }
+  .platter small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.sky),
+  body:has(.sky) * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto;
+  }
+}
