@@ -1,0 +1,58 @@
+name: Signed update draft
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  signed:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Require public distribution and configure signature verification
+        env:
+          KEY: ${{ vars.TAURI_SIGNING_PUBLIC_KEY }}
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: |
+          if (!$env:KEY) { throw "Set TAURI_SIGNING_PUBLIC_KEY" }
+          if ($env:PRIVATE_REPO -eq "true") { throw "Anonymous updater endpoints require a public release host" }
+          $config = @{
+            bundle = @{ createUpdaterArtifacts = $true }
+            plugins = @{ updater = @{
+              pubkey = $env:KEY.Trim()
+              endpoints = @("https://github.com/Arhaan-Siddiquee/VOID/releases/latest/download/latest.json")
+            }}
+          }
+          $config | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8NoBOM src-tauri/signed.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --locked --release --manifest-path src-tauri/Cargo.toml
+      - name: Build signed updater and draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          VOID_UPDATES: '1'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: apps/desktop
+          args: --config src-tauri/signed.json --bundles nsis
+          tagName: v__VERSION__
+          releaseName: VOID __VERSION__ · Windows x64
+          releaseDraft: true
+          includeUpdaterJson: true
+          generateReleaseNotes: true
