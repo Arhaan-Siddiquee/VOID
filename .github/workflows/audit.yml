@@ -1,0 +1,33 @@
+name: Check published installer
+on:
+  workflow_run:
+    workflows: ['Publish verified Windows build']
+    types: [completed]
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check published asset and checksum
+        run: |
+          set -eu
+          release=$(gh api "repos/$GH_REPO/releases/latest")
+          tag=$(jq -r .tag_name <<< "$release")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="VOID_${tag#v}_x64-setup.exe"
+          gh release download "$tag" -p "$file"
+          expected=$(jq -r --arg name "$file" '.assets[] | select(.name==$name and .state=="uploaded") | .digest' <<< "$release")
+          test "$expected" = "sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+          if jq -e '.assets[] | select(.name=="SHA256SUMS.txt")' <<< "$release" >/dev/null; then
+            gh release download "$tag" -p SHA256SUMS.txt
+            test "$(sha256sum "$file")" = "$(cat SHA256SUMS.txt)"
+          fi
+          jq -c --arg name "$file" '{tag_name,published_at,draft,prerelease,assets:[.assets[] | select(.name==$name) | {name,size,state,digest,browser_download_url}]}' <<< "$release"
