@@ -10,4 +10,4 @@ The walker rejects linked ancestors of the root, disables link following and ski
 
 The map recursively partitions the longer axis near half of the visible weight. Filters and pagination renormalize area. Zero-size entries remain in the list. History comparisons use the same path and available page, so changes to exclusions or mounted media affect comparisons.
 
-The independent website reads the unauthenticated GitHub latest release endpoint with ten-minute revalidation. Only an uploaded, nonempty, correctly named Windows x64 asset under the expected repository and stable tag becomes a direct download. A private repository, rate limit or network failure leaves the portal in release-status mode. No desktop data flows into the site.
+The independent website reads the unauthenticated GitHub latest release endpoint with ten-minute revalidation. Only an uploaded, nonempty, correctly named Windows x64 asset under the expected repository and stable tag becomes a direct download. If public discovery fails, the portal labels the last verified build and explains GitHub access requirements. No desktop data flows into the site.

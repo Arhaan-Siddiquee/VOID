@@ -1,0 +1,16 @@
+{
+  "tag_name": "v0.1.0",
+  "published_at": "2026-12-19T10:37:38Z",
+  "draft": false,
+  "prerelease": false,
+  "assets": [
+    {
+      "name": "VOID_0.1.0_x64-setup.exe",
+      "size": 3071380,
+      "state": "uploaded",
+      "digest": "sha256:52c7338c27d475b0d8aa240ada19fcd0d90f1e4bc459a27b3eeda0f3a7e910fb",
+      "browser_download_url": "https://github.com/Arhaan-Siddiquee/VOID/releases/download/v0.1.0/VOID_0.1.0_x64-setup.exe"
+    }
+  ],
+  "body": "VOID for Windows 10 and 11 x64 includes local volume scans, a navigable disk map, size and date filters, optional BLAKE3 matching and SQLite history. Review paths in Explorer. VOID has no delete command.\n\nThis first build is unsigned. Windows may warn about an unknown publisher. Compare the installer SHA-256 against SHA256SUMS.txt before installing. Updates are manual. The Windows CI smoke test covers silent installation, a responsive main window and silent uninstall. Large-volume performance and hardware compatibility need further field testing."
+}

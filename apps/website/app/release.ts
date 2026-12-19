@@ -4,6 +4,7 @@ type Asset = {
   browser_download_url: string;
   size: number;
   state: string;
+  digest?: string;
 };
 type Release = {
   tag_name: string;

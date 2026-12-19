@@ -42,6 +42,11 @@ try {
             /^https:\/\/github.com\/Arhaan-Siddiquee\/VOID\/releases\/download\//,
           );
       }
+      if (path === "/download") {
+        const installer = p.locator('a[href$="x64-setup.exe"]');
+        assert.equal(await installer.count(), 1);
+        assert.ok(await installer.isVisible());
+      }
       if (path === "/") {
         if (process.env.SCREENSHOTS)
           await p.screenshot({ path: "/tmp/site" + width + ".png" });

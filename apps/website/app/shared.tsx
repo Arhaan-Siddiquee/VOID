@@ -19,7 +19,7 @@ export async function Action() {
     </a>
   ) : (
     <Link href="/download" className="cta">
-      Windows release status <ArrowUpRight />
+      Windows download <ArrowUpRight />
     </Link>
   );
 }
