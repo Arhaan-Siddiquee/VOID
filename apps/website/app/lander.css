@@ -35,12 +35,46 @@ body:has(.sky) nav .outline,
 body:has(.sky) nav a:hover {
   color: #98cdff;
 }
-body:has(.sky) nav img,
-body:has(.sky) footer img {
-  transition: transform 0.6s;
+body:has(.sky) .logo {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  width: max-content;
 }
-body:has(.sky) .logo:hover img {
-  transform: rotate(360deg);
+.logo svg {
+  height: 34px;
+  width: auto;
+  flex: none;
+}
+.logo .orbit {
+  height: 40px;
+  margin: 0 1px 0 -4px;
+  transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.logo:hover .orbit,
+.logo:focus-visible .orbit {
+  transform: rotate(180deg);
+}
+body:has(.sky) footer .logo {
+  grid-column: auto;
+}
+body:has(.sky) nav a:not(.outline):hover {
+  color: white;
+}
+body:has(.sky) nav a:not(.outline, .logo) {
+  position: relative;
+}
+body:has(.sky) nav a:not(.outline, .logo):after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+body:has(.sky) nav a:hover:after {
+  transform: scaleX(1);
 }
 .sky {
   width: 100%;
@@ -48,7 +82,7 @@ body:has(.sky) .logo:hover img {
   text-align: center;
   padding: clamp(38px, 6vh, 84px) 0 0;
   background:
-    radial-gradient(ellipse at 50% 60%, #1765d1, transparent 72%),
+    radial-gradient(ellipse at 50% 60%, #1765d1, transparent 60%),
     linear-gradient(#042f91, #0349bb);
   overflow: hidden;
 }
@@ -58,6 +92,7 @@ body:has(.sky) .logo:hover img {
   inset: 0;
   pointer-events: none;
   opacity: 0.19;
+  mask-image: linear-gradient(transparent, black 20%);
   background: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.9' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
 }
 .sky h1 {
@@ -100,7 +135,8 @@ body:has(.sky) .logo:hover img {
   transition: 0.28s;
 }
 .actions a:last-child {
-  background: #002c84;
+  background: transparent;
+  border: 1px solid #f6e8ce99;
   color: white;
 }
 .actions a:hover,
@@ -111,9 +147,9 @@ body:has(.sky) nav .outline:hover {
   box-shadow: 0 9px 28px #06195244;
 }
 .platter {
-  height: clamp(335px, 47vh, 620px);
+  height: clamp(310px, 43vh, 580px);
   position: relative;
-  margin-top: -24px;
+  margin-top: 26px;
   isolation: isolate;
 }
 .platter:before {
@@ -134,9 +170,10 @@ body:has(.sky) nav .outline:hover {
 .platter span {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 49%;
   transform: translate(-50%, -100%);
-  font-size: 32px;
+  width: clamp(42px, 4vw, 68px);
+  filter: drop-shadow(0 0 6px var(--paper));
   color: #09235d;
   pointer-events: none;
   animation: float 3s infinite ease-in-out;
@@ -227,5 +264,85 @@ body:has(.sky) details[open] p {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto;
+  }
+}
+
+.platter .orbit {
+  width: 100%;
+  height: auto;
+}
+.sky:not(.mast) h1 {
+  font-size: clamp(38px, min(12vw, 9.6vh), 112px);
+  line-height: 1.02;
+}
+.sky:not(.mast) p {
+  color: var(--paper);
+}
+.platter small,
+.platter button {
+  bottom: 1%;
+  background: transparent;
+}
+.platter button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+body:has(.sky) .frame {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 0 16px 48px #052d781c;
+}
+body:has(.sky) .switch {
+  color: var(--paper);
+}
+body:has(.sky) .switch button {
+  color: inherit;
+}
+body:has(.sky) .switch button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+body:has(.sky) .switch a:hover {
+  color: white;
+}
+body:has(.sky) figcaption {
+  margin-top: 20px;
+}
+body:has(.sky) .eyebrow {
+  justify-content: center;
+}
+body:has(.sky) main > section:not(.sky, .inside) > h2 {
+  text-align: center;
+}
+body:has(.sky) .faq .eyebrow {
+  justify-content: flex-start;
+}
+@media (max-width: 620px) {
+  .logo svg {
+    height: 26px;
+  }
+  .logo .orbit {
+    height: 31px;
+  }
+  .actions a {
+    padding: 13px 10px;
+  }
+  body:has(.sky) nav {
+    gap: 12px;
+  }
+  body:has(.sky) nav .outline {
+    min-width: max-content;
+  }
+  body:has(.sky) footer {
+    gap: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .actions {
+    gap: 6px;
+  }
+  .actions a {
+    font-size: 12px;
+    padding: 12px 7px;
   }
 }

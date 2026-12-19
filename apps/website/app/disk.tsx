@@ -1,4 +1,5 @@
 "use client";
+import { Orbit } from "./brand";
 import { useEffect, useRef, useState } from "react";
 
 export default function Disk() {
@@ -116,7 +117,9 @@ export default function Disk() {
         aria-label="Send a ripple across the disk"
         aria-disabled={!!paused}
       />
-      <span aria-hidden="true">▼</span>
+      <span aria-hidden="true">
+        <Orbit />
+      </span>
       <button onClick={() => set(!paused)}>
         {paused ? "▷ Play motion" : "Ⅱ Pause motion"}
       </button>

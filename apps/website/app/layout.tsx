@@ -1,3 +1,4 @@
+import { Brand } from "./brand";
 import Link from "next/link";
 import "./style.css";
 import { repo } from "./release";
@@ -30,10 +31,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         </a>
         <header>
           <nav>
-            <Link className="logo" href="/">
-              <img src="/void.svg" alt="" />
-              VOID
-            </Link>
+            <Brand />
             <Link href="/features">Features</Link>
             <Link href="/docs">Docs</Link>
             <Link href="/about">About</Link>
@@ -44,10 +42,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         </header>
         <main id="content">{children}</main>
         <footer>
-          <Link className="logo" href="/">
-            <img src="/void.svg" alt="" />
-            VOID
-          </Link>
+          <Brand />
           <span>Visual Disk Intelligence</span>
           <Link href="/docs#privacy">Privacy</Link>
           <a href={repo}>GitHub ↗</a>
