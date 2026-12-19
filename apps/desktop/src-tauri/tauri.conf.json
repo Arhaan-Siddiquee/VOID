@@ -1,0 +1,6 @@
+{
+  "productName":"VOID","identifier":"dev.arhaan.void","version":"0.1.0",
+  "build":{"beforeDevCommand":"npm run dev","devUrl":"http://localhost:1420","beforeBuildCommand":"npm run build","frontendDist":"../dist"},
+  "app":{"windows":[{"title":"VOID  •  Visual Disk Intelligence","width":1220,"height":790,"minWidth":960,"minHeight":640}],"security":{"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:" ,"capabilities":[{"identifier":"desktop","windows":["main"],"permissions":["core:default","updater:default"]}]}},
+  "bundle":{"active":true,"targets":["nsis"],"publisher":"Arhaan Siddiquee","shortDescription":"Visual Disk Intelligence","icon":["icons/icon.ico"],"windows":{"nsis":{"installMode":"currentUser"}}}
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+.next/
+.vercel/
+gen/schemas/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+*.key
+*.pfx
+*.pem
+*.db*
