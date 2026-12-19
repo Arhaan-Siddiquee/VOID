@@ -21,6 +21,7 @@ fn main() -> Result<()> {
         "map",
         "distribution",
         "folders",
+        "forgotten",
         "groups",
         "potential",
         "files",

@@ -7,24 +7,26 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "tauri": "tauri",
-    "test": "node --experimental-strip-types --test tests/*.mjs"
+    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "test:ui": "cargo build --locked --manifest-path src-tauri/Cargo.toml --example qa && node qa/desktop.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-updater": "^2",
+    "lucide-react": "^0.545.0",
     "react": "^19",
-    "react-dom": "^19",
-    "lucide-react": "^0.545.0"
+    "react-dom": "^19"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4",
     "@tauri-apps/cli": "^2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "^5.9",
-    "tailwindcss": "^4",
-    "@tailwindcss/vite": "^4",
-    "vite": "^7",
     "@vitejs/plugin-react": "^5",
-    "prettier": "^3"
+    "playwright": "^1.66.1",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "^5.9",
+    "vite": "^7"
   }
 }

@@ -33,3 +33,7 @@ From a second terminal in that directory run `npx playwright install chromium`, 
 2. Set Root Directory to `apps/website`, Framework to Next.js and Node.js to 24.x. Keep the default output directory and use the checked-in vercel.json for install and build commands.
 3. Select Deploy. No tokens or environment variables are required. Check the preview at /, /docs and /download. Production metadata uses VERCEL_PROJECT_PRODUCTION_URL.
 4. Confirm the download in a signed-out browser after a public release. Private GitHub assets require membership. Never put a GitHub token in client code.
+
+## Desktop integration suite
+
+From apps/desktop, build the frontend, run `npx playwright install chromium` and `npm run test:ui`. The Vite preview binds to loopback. Playwright routes read and start calls to a Rust test executable in a temporary directory. It exercises the actual scanner and SQLite queries, verifies the map, duplicate groups, filtering, suggestions, history and preferences, and removes the test fixture. This test substitutes the IPC transport. Native drive discovery, Windows event delivery and Explorer integration require Windows checks.
