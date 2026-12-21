@@ -33,6 +33,15 @@ export default function Disk() {
         size: 0.55 + Math.random() * 1.65,
       };
     });
+    let color = getComputedStyle(canvas).getPropertyValue("--dots");
+    const theme = new MutationObserver(() => {
+      color = getComputedStyle(canvas).getPropertyValue("--dots");
+      if (!id && visible) draw(performance.now());
+    });
+    theme.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     function draw(now: number) {
       id = 0;
       if (!visible) return;
@@ -46,7 +55,7 @@ export default function Disk() {
       const cx = w * (0.5 + x * 0.024),
         cy = h * (0.49 + y * 0.035),
         rx = Math.max(w * 0.58, h * 0.98);
-      ctx.fillStyle = "#0646ae";
+      ctx.fillStyle = color;
       while (waves.length && t - waves[0].time > 1.6) waves.shift();
       for (const d of dots) {
         const a = d.a + t * (0.07 + 0.32 * (1 - d.r)),
@@ -101,6 +110,7 @@ export default function Disk() {
     };
     return () => {
       cancelAnimationFrame(id);
+      theme.disconnect();
       obs.disconnect();
       ro.disconnect();
       canvas.onpointermove = null;

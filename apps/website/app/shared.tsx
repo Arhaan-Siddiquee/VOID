@@ -1,6 +1,6 @@
 import {
   ArrowUpRight,
-  ChartColumn,
+  Gauge,
   HardDrive,
   LayoutPanelLeft,
   Copy,
@@ -44,9 +44,9 @@ export function Features() {
             "Narrow the list by extension, size or name. Open Explorer at the exact location.",
           ],
           [
-            ChartColumn,
-            "Review old downloads",
-            "Check large downloads, files untouched for months and partial transfers. You decide what to keep.",
+            Gauge,
+            "Test a drive",
+            "Version 0.2 measures read and write speeds, samples latency and shows the health data Windows can access.",
           ],
           [
             HardDrive,

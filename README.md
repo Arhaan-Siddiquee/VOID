@@ -1,7 +1,7 @@
 # VOID
 Visual Disk Intelligence — A powerful, local-first Windows storage analyzer.
 
-VOID is a read-only Windows utility built with Tauri 2, Rust, React, TypeScript and Tailwind. Select a drive or paste a local folder path. The index and optional BLAKE3 matching run on your PC. A separate Next.js site displays product information and discovers stable installers.
+VOID is a Windows utility built with Tauri 2, Rust, React, TypeScript and Tailwind. Select a drive or paste a local folder path for a read-only scan. Disk Speed Test can also measure throughput and latency with a temporary file or query Windows drive health. The index and optional BLAKE3 matching run on your PC. A separate Next.js site displays product information and discovers stable installers.
 
 ![Disk Map with a real dependency scan](apps/website/public/map.png)
 

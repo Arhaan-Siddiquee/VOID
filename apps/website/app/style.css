@@ -1,11 +1,11 @@
 @import "tailwindcss";
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --accent: #baa3ff;
   --line: #29292f;
 }
 body {
-  background: #0c0d10;
+  background: #f6e8ce;
   color: #f7f7fa;
   font:
     16px/1.55 "Segoe UI",

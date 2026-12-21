@@ -22,19 +22,15 @@ import {
   RefreshCw,
   ShieldCheck,
   Search,
+  Gauge,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { layout } from "./layout.ts";
 import "./style.css";
+import { SpeedTest } from "./SpeedTest";
 
-type Drive = {
-  root: string;
-  label: string;
-  total: number;
-  free: number;
-  kind: string;
-  fs: string;
-  removable: boolean;
-};
+import { bytes, type Drive } from "./drive";
 type Progress = {
   phase: string;
   files: number;
@@ -72,6 +68,7 @@ const pages = [
   "Intelligence",
   "Scan History",
   "Settings",
+  "Disk Speed Test",
 ];
 const icons = [
   PanelsTopLeft,
@@ -82,35 +79,28 @@ const icons = [
   ChartNoAxesColumn,
   History,
   Settings,
+  Gauge,
 ];
 const palette: Record<string, string> = {
-  Video: "#ad94ff",
+  Video: "#85c7ff",
   Images: "#6fc6db",
   Audio: "#eb93c4",
   Documents: "#85b5ff",
   Archives: "#e7b578",
   Software: "#7cd5bc",
-  Code: "#9989f7",
+  Code: "#88a6ef",
   Other: "#9ca4b9",
 };
 const shades = [
-  "#a993fa",
-  "#8571de",
-  "#b5a5fb",
-  "#7561c6",
-  "#9883ea",
-  "#8e89d8",
-  "#a294dd",
-  "#7774c0",
+  "#9bc9ff",
+  "#78aceb",
+  "#b9dafa",
+  "#81b1ff",
+  "#a3bdf9",
+  "#88c4ef",
+  "#a2d4ed",
+  "#7ca7e5",
 ];
-const bytes = (n: number) => {
-  const k = Math.min(5, Math.floor(Math.log(Math.max(1, n)) / Math.log(1024)));
-  return (
-    (n / 1024 ** k).toLocaleString("en", { maximumFractionDigits: 1 }) +
-    " " +
-    ["B", "KiB", "MiB", "GiB", "TiB", "PiB"][k]
-  );
-};
 const stamp = (n: number) =>
   n
     ? new Date(n * 1000).toLocaleString(undefined, {
@@ -120,7 +110,7 @@ const stamp = (n: number) =>
     : "Unknown";
 const number = (n: number) => n.toLocaleString();
 const defaults = {
-  theme: "Dark",
+  theme: "System",
   workers: 2,
   exclusions: "",
   root: "",
@@ -215,6 +205,7 @@ function App() {
     [dup, setDup] = useState(prefs.duplicates),
     [progress, setProgress] = useState<Progress>(),
     [paused, pause] = useState(false),
+    [testing, setTesting] = useState(false),
     [busy, setBusy] = useState(false),
     [message, say] = useState(""),
     [version, setVersion] = useState(""),
@@ -313,7 +304,7 @@ function App() {
     switchTo(0);
   }
   async function scan(location: string) {
-    if (!location.trim() || busy) return;
+    if (!location.trim() || busy || testing) return;
     setBusy(true);
     setProgress(undefined);
     pause(false);
@@ -382,7 +373,7 @@ function App() {
         />
         <button
           className="primary"
-          disabled={busy || !path.trim()}
+          disabled={busy || testing || !path.trim()}
           onClick={() => scan(path)}
         >
           <ScanLine />
@@ -403,7 +394,11 @@ function App() {
     <section>
       <h2>
         Connected volumes
-        <button title="Refresh volumes" onClick={refreshDrives}>
+        <button
+          disabled={testing}
+          title="Refresh volumes"
+          onClick={refreshDrives}
+        >
           <RefreshCw />
         </button>
       </h2>
@@ -432,7 +427,10 @@ function App() {
               </small>
             </div>
             <b>{pct.toFixed(1)}%</b>
-            <button disabled={busy || !d.total} onClick={() => scan(d.root)}>
+            <button
+              disabled={busy || testing || !d.total}
+              onClick={() => scan(d.root)}
+            >
               Scan
             </button>
           </div>
@@ -615,10 +613,29 @@ function App() {
     <div className={"app " + prefs.theme}>
       <aside>
         <div className="brand">
-          <img src="/void.svg" alt="" />
-          VOID
+          <svg viewBox="0 0 136 48" role="img" aria-label="VOID">
+            <path
+              fill="currentColor"
+              transform="translate(0 4)"
+              d="M0 3H9L20 28 31 3H40L25 37H15Z"
+            />
+            <g transform="translate(61 24)" stroke="currentColor" fill="none">
+              <g transform="rotate(-32)">
+                <circle r="16" strokeWidth="5" />
+                <ellipse rx="23" ry="8" strokeWidth="2.6" />
+                <circle r="4" fill="currentColor" stroke="none" />
+              </g>
+            </g>
+            <path
+              fill="currentColor"
+              transform="translate(86 4)"
+              fillRule="evenodd"
+              d="M1 3H9V37H1ZM15 3H29C54 3 54 37 29 37H15ZM23 10V30H29C43 30 43 10 29 10Z"
+            />
+          </svg>
         </div>
-        {pages.map((title, i) => {
+        {[0, 1, 8, 2, 3, 4, 5, 6, 7].map((i) => {
+          const title = pages[i];
           const Icon = icons[i];
           return (
             <div key={title}>
@@ -649,15 +666,44 @@ function App() {
           <span>Workspace</span>
           <ChevronRight />
           {pages[tab]}
-          <button className="ml-auto primary" onClick={() => switchTo(1)}>
+          {testing && tab !== 8 && (
+            <button onClick={() => switchTo(8)}>
+              <i className="pulse" />
+              Testing drive
+            </button>
+          )}
+          <button
+            className="ml-auto theme"
+            title="Switch light or dark theme"
+            aria-label="Switch light or dark theme"
+            onClick={() => {
+              const dark =
+                prefs.theme === "Dark" ||
+                (prefs.theme === "System" &&
+                  matchMedia("(prefers-color-scheme: dark)").matches);
+              save({ ...prefs, theme: dark ? "Light" : "Dark" });
+            }}
+          >
+            <Sun />
+            <Moon />
+          </button>
+          <button className="primary" onClick={() => switchTo(1)}>
             <ScanLine />
             New scan
           </button>
         </header>
-        <article key={tab}>
+        <article>
           <div className="title">
-            <h1>{pages[tab]}</h1>
-            {snap && tab !== 7 && (
+            <h1>
+              {tab === 8 ? (
+                <>
+                  Disk <em>Speed Test</em>
+                </>
+              ) : (
+                pages[tab]
+              )}
+            </h1>
+            {snap && tab < 7 && (
               <button
                 className="truncate"
                 title={snap.root}
@@ -688,14 +734,24 @@ function App() {
               {error}
             </div>
           )}
+          <div className="test-page" hidden={tab !== 8}>
+            <SpeedTest
+              devices={devices}
+              refresh={refreshDrives}
+              scanning={busy}
+              running={testing}
+              setRunning={setTesting}
+            />
+          </div>
           {tab === 1 && (
             <>
               {scanner}
               {drives}
-              <p>
-                SMART health is unavailable. VOID reads volume capacity and
-                filesystem information only.
-              </p>
+              <button onClick={() => switchTo(8)}>
+                <Gauge />
+                Disk Speed Test &amp; Drive Health
+                <ArrowUpRight />
+              </button>
             </>
           )}
           {tab === 6 && (
@@ -707,7 +763,7 @@ function App() {
               </p>
             </>
           )}
-          {![1, 6, 7].includes(tab) &&
+          {![1, 6, 7, 8].includes(tab) &&
             !snap &&
             (history.loading ? (
               <Empty>Opening history…</Empty>
@@ -956,8 +1012,8 @@ function App() {
                   />
                 </label>
                 <p>
-                  One active scan. Read-only mode is always on. VOID cannot
-                  delete files.
+                  Scans are read-only. Speed and latency tests write only their
+                  own temporary file. Run one scan or test at a time.
                 </p>
               </section>
               <section>

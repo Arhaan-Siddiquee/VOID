@@ -1,3 +1,4 @@
+import { Theme } from "./theme";
 import { Brand } from "./brand";
 import Link from "next/link";
 import "./style.css";
@@ -24,7 +25,20 @@ export const metadata = {
 };
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+          let theme;
+          try { theme = localStorage.getItem('void-theme') } catch {}
+          document.documentElement.dataset.theme =
+            theme === 'dark' || theme === 'light' ? theme :
+              matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        })()`,
+          }}
+        />
+      </head>
       <body>
         <a className="skip" href="#content">
           Skip to content
@@ -35,6 +49,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             <Link href="/features">Features</Link>
             <Link href="/docs">Docs</Link>
             <Link href="/about">About</Link>
+            <Theme />
             <Link className="outline" href="/download">
               Download
             </Link>

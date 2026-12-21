@@ -13,6 +13,16 @@ try {
       const res = await p.goto(origin + path, { waitUntil: "networkidle" });
       assert.equal(res.status(), 200);
       assert.ok(await p.locator("h1").isVisible());
+      const header = await p.locator("header").boundingBox();
+      const hero = await p.locator(".sky").boundingBox();
+      assert.deepEqual(
+        [header.x, header.y, header.width, hero.x, hero.y, hero.width],
+        [0, 0, width, 0, header.height, width],
+      );
+      if (path === "/") {
+        await p.locator("nav .theme").click();
+      }
+      assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
       assert.equal(
         await p.evaluate(() => document.documentElement.scrollWidth),
         width,

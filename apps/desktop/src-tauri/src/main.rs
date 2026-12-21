@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #[cfg(windows)]
+mod diagnostics;
+#[cfg(windows)]
 mod windows {
     use serde_json::{json, Value};
     use std::{path::PathBuf, sync::atomic::Ordering};
@@ -12,7 +14,7 @@ mod windows {
         std::fs::create_dir_all(&path)?;
         Ok(path.join("history.db"))
     }
-    fn volumes() -> Vec<Value> {
+    pub(super) fn volumes() -> Vec<Value> {
         sysinfo::Disks::new_with_refreshed_list().iter().map(|d|json!({"root":d.mount_point().to_string_lossy(),"label":d.name().to_string_lossy(),"fs":d.file_system().to_string_lossy(),"total":d.total_space(),"free":d.available_space(),"kind":format!("{:?}",d.kind()),"removable":d.is_removable()})).collect()
     }
     async fn job<T: Send + 'static>(
@@ -30,17 +32,34 @@ mod windows {
     async fn read(app: AppHandle, q: Value) -> std::result::Result<Value, String> {
         job(move || query(&open(&db_path(&app)?)?, q)).await
     }
-    #[tauri::command]
-    async fn start(app: AppHandle, mut options: Options) -> std::result::Result<i64, String> {
+    fn reserve(app: &AppHandle) -> std::result::Result<Control, String> {
         let control = Control::default();
         {
             let service = app.state::<Service>();
             let mut lock = service.0.lock().unwrap();
             if lock.is_some() {
-                return Err("Another scan is active".into());
+                return Err("A scan or drive test is already running.".into());
             }
             *lock = Some(control.clone());
         }
+        Ok(control)
+    }
+    #[tauri::command]
+    async fn drive_test(
+        app: AppHandle,
+        root: String,
+        mode: String,
+        size: u32,
+    ) -> std::result::Result<Value, String> {
+        let control = reserve(&app)?;
+        let handle = app.clone();
+        let result = job(move || super::diagnostics::run(handle, root, mode, size, control)).await;
+        *app.state::<Service>().0.lock().unwrap() = None;
+        result
+    }
+    #[tauri::command]
+    async fn start(app: AppHandle, mut options: Options) -> std::result::Result<i64, String> {
+        let control = reserve(&app)?;
         let handle = app.clone();
         let result = job(move || {
             let path = db_path(&handle)?;
@@ -102,6 +121,7 @@ mod windows {
         builder
             .invoke_handler(tauri::generate_handler![
                 drives,
+                drive_test,
                 start,
                 read,
                 control,

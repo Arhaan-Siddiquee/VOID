@@ -5,7 +5,14 @@ body:has(.sky) {
   --line: #15397538;
   background: var(--paper);
   color: var(--ink);
-  padding: clamp(6px, 1vw, 18px);
+  margin: 0;
+  padding: 0;
+  --sky: #042f91;
+  --glow: #1765d1;
+  --horizon: #0349bb;
+  --cream: #f6e8ce;
+  --cta-text: #073892;
+  --dots: #0646ae;
   scroll-behavior: smooth;
 }
 html:has(.sky) {
@@ -13,8 +20,8 @@ html:has(.sky) {
 }
 body:has(.sky) header,
 .sky {
-  background: #042f91;
-  color: var(--paper);
+  background: var(--sky);
+  color: var(--cream);
   border: 0;
 }
 body:has(.sky) nav {
@@ -28,8 +35,8 @@ body:has(.sky) nav .logo {
 }
 body:has(.sky) nav .outline,
 .sky .cta {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--cream);
+  color: var(--cta-text);
   border: 0;
 }
 body:has(.sky) nav a:hover {
@@ -82,8 +89,8 @@ body:has(.sky) nav a:hover:after {
   text-align: center;
   padding: clamp(38px, 6vh, 84px) 0 0;
   background:
-    radial-gradient(ellipse at 50% 60%, #1765d1, transparent 60%),
-    linear-gradient(#042f91, #0349bb);
+    radial-gradient(ellipse at 50% 60%, var(--glow), transparent 60%),
+    linear-gradient(var(--sky), var(--horizon));
   overflow: hidden;
 }
 .sky:before {
@@ -174,7 +181,7 @@ body:has(.sky) nav .outline:hover {
   transform: translate(-50%, -100%);
   width: clamp(42px, 4vw, 68px);
   filter: drop-shadow(0 0 6px var(--paper));
-  color: #09235d;
+  color: var(--ink);
   pointer-events: none;
   animation: float 3s infinite ease-in-out;
 }
@@ -276,7 +283,7 @@ body:has(.sky) details[open] p {
   line-height: 1.02;
 }
 .sky:not(.mast) p {
-  color: var(--paper);
+  color: var(--cream);
 }
 .platter small,
 .platter button {
@@ -303,7 +310,7 @@ body:has(.sky) .switch button[aria-pressed="true"] {
   color: var(--ink);
 }
 body:has(.sky) .switch a:hover {
-  color: white;
+  color: var(--paper);
 }
 body:has(.sky) figcaption {
   margin-top: 20px;
@@ -344,5 +351,79 @@ body:has(.sky) .faq .eyebrow {
   .actions a {
     font-size: 12px;
     padding: 12px 7px;
+  }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #080f21;
+}
+html[data-theme="dark"] body:has(.sky) {
+  --paper: #080f21;
+  --ink: #e7eeff;
+  --line: #8cbcff38;
+  --accent: #90c2ff;
+  --sky: #0a1938;
+  --glow: #123c88;
+  --horizon: #102957;
+  --dots: #82baff;
+}
+nav .theme {
+  padding: 9px;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  border-radius: 50%;
+  border: 1px solid #f6e8ce80;
+  transition:
+    background 0.2s,
+    transform 0.3s;
+}
+nav .theme:hover {
+  background: #ffffff20;
+  transform: rotate(15deg);
+  color: white;
+}
+nav .theme svg {
+  width: 18px;
+  height: 18px;
+}
+nav .theme svg:last-child,
+[data-theme="dark"] nav .theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] nav .theme svg:last-child {
+  display: block;
+}
+body:has(.sky) .skip:focus {
+  z-index: 2;
+  color: white;
+}
+@media (max-width: 700px) {
+  body:has(.sky) nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 540px) {
+  body:has(.sky) nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px 6px;
+    padding: 14px 0;
+    text-align: center;
+  }
+  nav .logo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  nav .theme {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  nav .outline {
+    grid-column: 3;
+    grid-row: 1;
+    justify-content: center;
   }
 }

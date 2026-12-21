@@ -1,3 +1,4 @@
+pub mod benchmark;
 use rayon::prelude::*;
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};

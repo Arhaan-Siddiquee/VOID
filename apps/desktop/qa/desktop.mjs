@@ -19,11 +19,23 @@ try {
   writeFileSync(join(root, "Media", "two.mp4"), "same");
   writeFileSync(join(root, "Media", "partial.tmp"), "diff");
   const p = await browser.newPage({ viewport: { width: 960, height: 640 } });
-  p.setDefaultTimeout(5000);
+  p.setDefaultTimeout(15000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
   await p.exposeFunction("invokeTest", (cmd, args) => {
-    if (cmd === "drives") return [];
+    if (cmd === "drives")
+      return [
+        {
+          root: "D:\\",
+          free: 2 ** 30,
+          total: 2 ** 31,
+          label: "Fixture",
+          kind: "SSD",
+          fs: "NTFS",
+        },
+      ];
+    if (cmd === "drive_test" && args.mode === "health")
+      return { status: "Healthy", wear: 0 };
     if (cmd === "plugin:app|version") return process.env.npm_package_version;
     if (cmd.startsWith("plugin:event|")) return 1;
     return JSON.parse(
@@ -48,7 +60,7 @@ try {
     p.getByText(text, { exact: true }).first().waitFor();
   await p.getByLabel("Folder or drive path").fill(root);
   await p.getByRole("checkbox").check();
-  await p.getByRole("button", { name: "Scan", exact: true }).click();
+  await p.locator("section button.primary").filter({ hasText: "Scan" }).click();
   await wait("Indexed");
   await wait("12 B");
   await nav("Disk Map");
@@ -76,8 +88,25 @@ try {
   await nav("Scan History");
   await p.locator(".wide").first().click();
   await wait("Indexed");
+  await nav("Disk Speed Test");
+  await p.getByLabel("Test size").selectOption("1024");
+  assert.ok(await p.getByText("Run test").isDisabled());
+  await p.getByLabel("Test size").selectOption("64");
+  await p.getByText("Run test").click();
+  await wait("Complete");
+  assert.equal(await p.getByText("MB/s", { exact: true }).count(), 2);
+  await p.getByText("Latency Test").click();
+  await p.getByText("Run test").click();
+  await wait("Complete");
+  assert.equal(await p.getByText("ms", { exact: true }).count(), 3);
+  await p.getByText("Drive Health", { exact: true }).click();
+  await p.getByText("Check health").click();
+  await wait("Healthy");
+  assert.equal(await p.getByText("Unavailable", { exact: true }).count(), 4);
+  await p.locator("header .theme").click();
+  await p.locator(".app.Dark").waitFor();
   await nav("Settings");
-  await p.locator("select").first().selectOption("Light");
+  await p.getByLabel("Appearance").selectOption("Light");
   await p.reload();
   await p.locator(".app.Light").waitFor();
   await wait("Indexed");
