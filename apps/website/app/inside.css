@@ -4,7 +4,7 @@
 }
 .mast .eyebrow {
   justify-content: center;
-  color: var(--paper);
+  color: var(--cream);
   margin-bottom: 18px;
   position: relative;
 }
@@ -74,7 +74,7 @@
   text-decoration-thickness: 1px;
 }
 .inside.copy a:hover {
-  color: #1667df;
+  color: var(--accent);
 }
 .inside .cta,
 .checksum button {

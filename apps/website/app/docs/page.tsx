@@ -14,12 +14,17 @@ const guide = [
   [
     "map",
     "Read the treemap",
-    "Open Disk Map. Tile area is proportional to logical bytes in the current page of up to 100 entries. Violet tiles represent folders. Hover to see a path, select a folder to drill down, or use the breadcrumb to return. Empty files appear only in the list.",
+    "Open Disk Map. Tile area is proportional to logical bytes in the current page of up to 100 entries. Blue tiles indicate folders in version 0.2. Hover to see a path, select a folder to drill down, or use the breadcrumb to return. Empty files appear only in the list.",
   ],
   [
     "duplicates",
     "Find duplicates",
     "Enable duplicate checks before scanning. Equal-size, nonempty files are read in full and grouped by BLAKE3 digest. Open a group to compare paths. Potential savings assume one retained copy and can overstate physical savings for hard links. Check the current files in Explorer before taking action.",
+  ],
+  [
+    "speed",
+    "Disk Speed Test · v0.2",
+    "Choose a local drive in Disk Speed Test. Core Benchmark measures sequential reads and writes in MB/s. Latency Test times 256 random 4 KiB reads. These tests write one temporary file (64 MiB for latency, up to 1 GiB for throughput) and remove it on close. Leave at least 256 MiB extra free and keep the drive connected. Drive Health reads the Windows disk status and available reliability counters. Unsupported readings are unavailable.",
   ],
   [
     "help",

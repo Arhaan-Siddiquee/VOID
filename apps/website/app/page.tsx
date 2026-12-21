@@ -42,7 +42,7 @@ export default function Home() {
           {[
             [
               "Does VOID delete files?",
-              "No. VOID opens the selected location in Explorer. You make any changes there.",
+              "Scans leave your files untouched. Speed and latency tests create and remove their own temporary file.",
             ],
             [
               "Can I scan an external drive?",
